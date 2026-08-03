@@ -2,9 +2,9 @@ name: Monthly data refresh
 
 on:
   schedule:
-    # Runs at 06:00 UTC on the 5th of every month
+    # 06:00 UTC on the 5th of every month
     - cron: "0 6 5 * *"
-  workflow_dispatch:   # Allow manual trigger from GitHub UI
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -32,13 +32,13 @@ jobs:
       - name: Run data pipeline
         run: python data_pipeline.py
 
-      - name: Run statistical analysis & generate forecast
+      - name: Run statistical analysis and generate forecast
         run: python statistical_analysis.py
 
       - name: Commit updated data files
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name  "Atharva Sathaye"
+          git config user.email "200531153+atharvasathaye@users.noreply.github.com"
           git add cpi_data.csv gscpi_data.csv merged_data_for_bi.csv forecast_data.csv
           git diff --cached --quiet || git commit -m "chore: monthly data refresh $(date +'%Y-%m-%d')"
           git push
