@@ -16,7 +16,7 @@ def generate_forecast():
     
     # We will use GSCPI and CPI YoY to train the VAR model
     # VAR is designed for multivariate time series forecasting
-    data = df[['cpi_yoy', 'gscpi']].dropna()
+    data = df[['cpi_all_yoy', 'gscpi']].dropna()
     
     # Fit the VAR model
     model = VAR(data)
@@ -35,7 +35,7 @@ def generate_forecast():
     # Create forecast dataframe
     forecast_df = pd.DataFrame({
         'date': future_dates,
-        'cpi_yoy_forecast': forecast[:, 0],
+        'cpi_all_yoy_forecast': forecast[:, 0],
         'gscpi_forecast': forecast[:, 1]
     })
     

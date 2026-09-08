@@ -29,7 +29,7 @@ def generate_preview():
     ax2 = ax1.twinx()
     color2 = '#C0392B' # Red for Inflation
     ax2.set_ylabel('US CPI Inflation YoY (%)', color=color2, fontweight='bold')
-    ax2.plot(df['date'], df['cpi_yoy'], color=color2, linewidth=2.5, linestyle='--', label='CPI YoY')
+    ax2.plot(df['date'], df['cpi_all_yoy'], color=color2, linewidth=2.5, linestyle='--', label='CPI YoY')
     ax2.tick_params(axis='y', labelcolor=color2)
 
     plt.title('Global Supply Chain Disruptions vs. US Inflation', fontsize=16, fontweight='bold', pad=20)
