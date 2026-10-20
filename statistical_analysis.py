@@ -51,9 +51,14 @@ def run_granger(df: pd.DataFrame, max_lag: int = 12) -> pd.DataFrame:
     Returns a DataFrame with p-values and a significance flag for each lag.
     """
     data    = df[["cpi_all_yoy", "gscpi"]].dropna()
-    results = grangercausalitytests(
-        data[["cpi_all_yoy", "gscpi"]], maxlag=max_lag, verbose=False
-    )
+    try:
+        results = grangercausalitytests(
+            data[["cpi_all_yoy", "gscpi"]], maxlag=max_lag, verbose=False
+        )
+    except TypeError:
+        results = grangercausalitytests(
+            data[["cpi_all_yoy", "gscpi"]], maxlag=max_lag
+        )
 
     rows = []
     for lag, res in results.items():
