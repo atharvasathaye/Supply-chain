@@ -70,8 +70,9 @@ def fetch_gscpi_data() -> pd.DataFrame:
         engine="xlrd",
         header=0,
     )
+    df = df.iloc[:, [0, 1]]
     df.columns = ["date", "gscpi"]
-    df = df[["date", "gscpi"]].dropna(subset=["date"])
+    df = df.dropna(subset=["date"])
     df["date"] = pd.to_datetime(df["date"])
     df.to_csv(os.path.join(BASE_DIR, "gscpi_data.csv"), index=False)
     print(f"  saved {len(df)} rows -> gscpi_data.csv")
