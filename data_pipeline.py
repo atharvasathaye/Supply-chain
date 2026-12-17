@@ -93,13 +93,25 @@ def process_data(cpi_df: pd.DataFrame, gscpi_df: pd.DataFrame) -> pd.DataFrame:
     gscpi_df["date"] = gscpi_df["date"].dt.to_period("M").dt.to_timestamp()
 
     merged = pd.merge(cpi_df, gscpi_df, on="date", how="inner").sort_values("date")
+    merged = merged.reset_index(drop=True)
 
-    for col in CPI_SERIES:
-        if col in merged.columns:
-            merged[f"{col}_yoy"] = merged[col].pct_change(periods=12) * 100
+    # BLS published no October 2025 CPI (federal shutdown), so FRED has blanks
+    # for that month. A single missing month between two published months is
+    # filled by straight-line interpolation and flagged, so the YoY series for
+    # October 2026 onward is not lost. Longer gaps and the newest month are left blank.
+    cpi_cols = [c for c in CPI_SERIES if c in merged.columns]
+    missing = merged[cpi_cols].isna().any(axis=1)
+    merged[cpi_cols] = merged[cpi_cols].interpolate(method="linear", limit=1, limit_area="inside")
+    merged["cpi_interpolated"] = missing & merged[cpi_cols].notna().all(axis=1)
+
+    for col in cpi_cols:
+        merged[f"{col}_yoy"] = merged[col].pct_change(periods=12, fill_method=None) * 100
 
     for lag in (1, 3, 6, 12):
         merged[f"gscpi_lag{lag}"] = merged["gscpi"].shift(lag)
+
+    # keep the flag last so existing BI column order is unchanged
+    merged["cpi_interpolated"] = merged.pop("cpi_interpolated")
 
     out = os.path.join(BASE_DIR, "merged_data_for_bi.csv")
     merged.to_csv(out, index=False)

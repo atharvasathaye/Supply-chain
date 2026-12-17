@@ -15,7 +15,7 @@ The data pipeline ingests monthly GSCPI readings from the NY Fed and CPI sub-ind
 
 Results are displayed via an interactive Streamlit dashboard featuring four analytics tabs: historical comparison, lagged correlations, Granger causality, and VAR forecast.
 
-A GitHub Actions workflow automatically updates the underlying datasets on the 5th of each month.
+A GitHub Actions workflow automatically updates the underlying datasets on the 16th of each month, after BLS releases the previous month's CPI.
 
 ## Data Sources
 
@@ -83,7 +83,7 @@ These empirical results align with economic literature indicating that supply ch
 
 ## Automated Updates
 
-The workflow defined in `.github/workflows/update_data.yml` executes on the 5th of every month. It retrieves the latest CPI and GSCPI data, regenerates the merged dataset and forecasts, and commits the updated CSV files back to the repository. Business intelligence tools such as Power BI or Tableau can connect directly to the raw GitHub CSV URLs.
+The workflow defined in `.github/workflows/update_data.yml` executes on the 16th of every month, after the CPI release. It retrieves the latest CPI and GSCPI data, regenerates the merged dataset and forecasts, and commits the updated CSV files back to the repository. Business intelligence tools such as Power BI or Tableau can connect directly to the raw GitHub CSV URLs.
 
 ## Requirements
 

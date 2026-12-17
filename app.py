@@ -163,7 +163,7 @@ with tab1:
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         height=480,
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("Dashed lines are the 12-month VAR forecast. GSCPI typically leads CPI by 3–6 months.")
 
     st.subheader("CPI sub-indices")
@@ -196,7 +196,7 @@ with tab1:
         hovermode="x unified",
         height=380,
     )
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
 
 # Tab 2 — Lagged correlations
@@ -235,7 +235,7 @@ with tab2:
         range_color=[-1, 1],
     )
     fig3.update_layout(height=360, coloraxis_showscale=False)
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
     scatter_lag = st.slider("Lag for scatter plot", 0, max_lag, best_lag)
     filt2 = filt.copy()
@@ -251,7 +251,7 @@ with tab2:
         opacity=0.6,
     )
     fig4.update_layout(height=380)
-    st.plotly_chart(fig4, use_container_width=True)
+    st.plotly_chart(fig4, width="stretch")
 
 
 # Tab 3 — Granger causality
@@ -292,14 +292,14 @@ with tab3:
             annotation_text="p = 0.05",
         )
         fig5.update_layout(height=360)
-        st.plotly_chart(fig5, use_container_width=True)
+        st.plotly_chart(fig5, width="stretch")
 
         st.subheader("ADF stationarity tests")
         adf_rows = []
         for col in ["cpi_all_yoy", "gscpi"]:
             if col in filt.columns:
                 adf_rows.append(stationarity_test(filt[col], col))
-        st.dataframe(pd.DataFrame(adf_rows), use_container_width=True)
+        st.dataframe(pd.DataFrame(adf_rows), width="stretch")
 
     except Exception as e:
         st.write(f"Could not run Granger test: {e}")
@@ -353,7 +353,7 @@ with tab4:
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             height=480,
         )
-        st.plotly_chart(fig6, use_container_width=True)
+        st.plotly_chart(fig6, width="stretch")
 
         st.subheader("Forecast values")
         fc_display = fc_df.copy()
@@ -364,7 +364,7 @@ with tab4:
                 "cpi_yoy_forecast": "CPI YoY forecast (%)",
                 "gscpi_forecast": "GSCPI forecast (sd)",
             }),
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.write("Run `python statistical_analysis.py` to generate forecast_data.csv, then reload.")

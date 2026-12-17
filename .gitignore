@@ -36,3 +36,6 @@ MANIFEST
 
 # Streamlit
 .streamlit/
+.venv/
+__pycache__/
+.pytest_cache/
