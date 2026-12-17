@@ -2,8 +2,9 @@ name: Monthly data refresh
 
 on:
   schedule:
-    # 06:00 UTC on the 5th of every month
-    - cron: "0 6 5 * *"
+    # 14:00 UTC on the 16th of every month. BLS releases the previous month's
+    # CPI around the 10th to 15th, so a run on the 5th always missed the newest CPI.
+    - cron: "0 14 16 * *"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +35,11 @@ jobs:
 
       - name: Run statistical analysis and generate forecast
         run: python statistical_analysis.py
+
+      - name: Test the refreshed data
+        run: |
+          pip install pytest
+          python -m pytest -q tests
 
       - name: Commit updated data files
         run: |

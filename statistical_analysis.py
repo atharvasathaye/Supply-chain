@@ -90,13 +90,13 @@ def lagged_correlations(df: pd.DataFrame, max_lag: int = 18) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run_var_forecast(df: pd.DataFrame, forecast_steps: int = 12) -> pd.DataFrame:
+def run_var_forecast(df: pd.DataFrame, forecast_steps: int = 12, save: bool = True) -> pd.DataFrame:
     """
     Fit a VAR(p) model on first-differenced GSCPI and CPI YoY, with lag order
     selected by AIC. Forecast forecast_steps months ahead and reverse the
     differencing to recover level forecasts.
     """
-    data      = df[["gscpi", "cpi_all_yoy"]].dropna()
+    data      = df.set_index("date")[["gscpi", "cpi_all_yoy"]].dropna()
     data_diff = data.diff().dropna()
 
     model     = VAR(data_diff)
@@ -112,7 +112,9 @@ def run_var_forecast(df: pd.DataFrame, forecast_steps: int = 12) -> pd.DataFrame
     fc_cpi_yoy   = np.cumsum(raw_fc[:, 1]) + last_cpi_yoy
     fc_gscpi     = np.cumsum(raw_fc[:, 0]) + last_gscpi
 
-    last_date    = df["date"].dropna().iloc[-1]
+    # Start the forecast after the last month the model actually used (the
+    # newest month in the file can lack a CPI reading and is dropped above).
+    last_date    = data.index[-1]
     future_dates = pd.date_range(start=last_date, periods=forecast_steps + 1, freq="MS")[1:]
 
     forecast_df = pd.DataFrame({
@@ -121,9 +123,10 @@ def run_var_forecast(df: pd.DataFrame, forecast_steps: int = 12) -> pd.DataFrame
         "gscpi_forecast":   np.round(fc_gscpi, 3),
     })
 
-    out = os.path.join(BASE_DIR, "forecast_data.csv")
-    forecast_df.to_csv(out, index=False)
-    print(f"saved forecast -> {out}")
+    if save:
+        out = os.path.join(BASE_DIR, "forecast_data.csv")
+        forecast_df.to_csv(out, index=False)
+        print(f"saved forecast -> {out}")
     return forecast_df
 
 

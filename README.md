@@ -6,16 +6,16 @@ Analysis of the relationship between the NY Fed Global Supply Chain Pressure Ind
 
 ## Overview
 
-The data pipeline ingests monthly GSCPI readings from the NY Fed and CPI sub-indices from FRED, merges the dataset, and executes the following statistical procedures:
+The data pipeline ingests monthly GSCPI readings from the NY Fed and CPI sub-indices from FRED, merges the dataset, and runs:
 
 - Augmented Dickey-Fuller stationarity tests
 - Granger causality tests (lags 1-12 months)
 - Lagged cross-correlation analysis
 - VAR(p) forecast 12 months ahead
 
-Results are displayed via an interactive Streamlit dashboard featuring four analytics tabs: historical comparison, lagged correlations, Granger causality, and VAR forecast.
+The Streamlit dashboard has four tabs: historical comparison, lagged correlations, Granger causality, and VAR forecast.
 
-A GitHub Actions workflow automatically updates the underlying datasets on the 5th of each month.
+A GitHub Actions workflow updates the datasets on the 16th of each month, after BLS releases the previous month's CPI.
 
 ## Data Sources
 
@@ -30,17 +30,19 @@ A GitHub Actions workflow automatically updates the underlying datasets on the 5
 .
 ├── data_pipeline.py          # Fetches and merges CPI + GSCPI data
 ├── statistical_analysis.py   # Stationarity, Granger, lagged correlation, VAR forecast
+├── forecast_model.py         # Runs the same VAR forecast on its own
 ├── app.py                    # Streamlit dashboard
-├── forecast_model.py         # Standalone VAR forecast script
+├── generate_chart.py         # Builds preview.png
+├── generate_presentation.py  # Builds Supply_Chain_Presentation.pptx
+├── tests/                    # Pipeline and forecast checks (pytest)
+├── docs/architecture.png
 ├── requirements.txt
 ├── Dockerfile
-├── .github/
-│   └── workflows/
-│       └── update_data.yml   # Monthly cron job
-├── cpi_data.csv              # Raw CPI series (auto-updated)
-├── gscpi_data.csv            # Raw GSCPI series (auto-updated)
+├── .github/workflows/update_data.yml   # Monthly refresh
+├── cpi_data.csv              # Raw CPI series
+├── gscpi_data.csv            # Raw GSCPI series
 ├── merged_data_for_bi.csv    # Merged dataset used by the dashboard
-└── forecast_data.csv         # 12-month VAR forecast output
+└── forecast_data.csv         # 12-month VAR forecast
 ```
 
 ## Getting Started
@@ -75,15 +77,17 @@ docker run -p 8501:8501 supply-chain
 
 ## Key Findings
 
-- GSCPI Granger-causes CPI at all lags 1-12 months (p < 0.0001 at lag 1).
-- Peak lagged correlation occurs at r = 0.63 with a 10-month lag.
-- The VAR model forecasts YoY CPI inflation at approximately 3-4% through mid-2027.
+From the data through November 2026 (323 months):
 
-These empirical results align with economic literature indicating that supply chain disruptions impact consumer prices with a 6-12 month lag.
+- In Granger tests, past GSCPI values help predict CPI inflation at every lag from 1 to 12 months (p < 0.05 at all twelve; p < 0.0001 at lag 1). This shows predictive value, not proof of cause.
+- Lagged correlation peaks at r = 0.62 with a 10-month lag.
+- The VAR model forecasts year-over-year CPI inflation between about 2.8% and 4.0% from December 2026 to November 2027.
+
+Run `python statistical_analysis.py` to reproduce these numbers.
 
 ## Automated Updates
 
-The workflow defined in `.github/workflows/update_data.yml` executes on the 5th of every month. It retrieves the latest CPI and GSCPI data, regenerates the merged dataset and forecasts, and commits the updated CSV files back to the repository. Business intelligence tools such as Power BI or Tableau can connect directly to the raw GitHub CSV URLs.
+The workflow in `.github/workflows/update_data.yml` runs on the 16th of every month, after the CPI release. It retrieves the latest CPI and GSCPI data, regenerates the merged dataset and forecasts, and commits the updated CSV files back to the repository. Power BI or Tableau can read the raw CSV URLs directly.
 
 ## Requirements
 
