@@ -1,98 +1,63 @@
 # Supply Chain Pressure and US Inflation
 
-Analysis of the relationship between the NY Fed Global Supply Chain Pressure Index (GSCPI) and US Consumer Price Index (CPI) inflation, including a Streamlit dashboard and VAR forecast model.
+Does pressure in global supply chains show up later in US consumer prices? This project tests the NY Fed Global Supply Chain Pressure Index (GSCPI) against CPI, forecasts inflation 12 months out, and serves the results in a Streamlit dashboard and a Power BI-ready dataset.
 
 ![Dashboard preview](preview.png)
 
-## Overview
+<!-- Visuals to add:
+     1. docs/images/lag_correlation.png - correlation by lag, peak at 10 months
+     2. docs/images/var_forecast.png    - 12-month VAR forecast with interval
+-->
 
-The data pipeline ingests monthly GSCPI readings from the NY Fed and CPI sub-indices from FRED, merges the dataset, and runs:
+## Business problem
 
-- Augmented Dickey-Fuller stationarity tests
-- Granger causality tests (lags 1-12 months)
-- Lagged cross-correlation analysis
-- VAR(p) forecast 12 months ahead
+Planners and finance teams want an early signal for price increases. If supply chain stress leads CPI by a predictable number of months, it can feed a pricing or budget forecast.
 
-The Streamlit dashboard has four tabs: historical comparison, lagged correlations, Granger causality, and VAR forecast.
+## Key findings
 
-A GitHub Actions workflow updates the datasets on the 16th of each month, after BLS releases the previous month's CPI.
+Monthly data through November 2026 (323 months):
 
-## Data Sources
+- **Lead time:** the correlation between GSCPI and year-over-year CPI peaks at r = 0.62 with a 10-month lag.
+- **Predictive value:** in Granger tests, past GSCPI values help predict CPI at every lag from 1 to 12 months (p < 0.05 at all twelve; p < 0.0001 at lag 1). That shows predictive value, not cause.
+- **Forecast:** the VAR model puts year-over-year CPI between about 2.8% and 4.0% from December 2026 to November 2027.
 
-| Series | Source | Frequency |
-|--------|--------|-----------|
-| CPI (all items, core, food, energy, vehicles, shelter) | FRED (St. Louis Fed) | Monthly |
-| Global Supply Chain Pressure Index | NY Federal Reserve | Monthly |
+`python statistical_analysis.py` reproduces these numbers.
 
-## Project Structure
+## Architecture and stack
 
-```
-.
-├── data_pipeline.py          # Fetches and merges CPI + GSCPI data
-├── statistical_analysis.py   # Stationarity, Granger, lagged correlation, VAR forecast
-├── forecast_model.py         # Runs the same VAR forecast on its own
-├── app.py                    # Streamlit dashboard
-├── generate_chart.py         # Builds preview.png
-├── generate_presentation.py  # Builds Supply_Chain_Presentation.pptx
-├── tests/                    # Pipeline and forecast checks (pytest)
-├── docs/architecture.png
-├── requirements.txt
-├── Dockerfile
-├── .github/workflows/update_data.yml   # Monthly refresh
-├── cpi_data.csv              # Raw CPI series
-├── gscpi_data.csv            # Raw GSCPI series
-├── merged_data_for_bi.csv    # Merged dataset used by the dashboard
-└── forecast_data.csv         # 12-month VAR forecast
-```
+| Step | File | Tools |
+|---|---|---|
+| Pull CPI series from FRED and GSCPI from the NY Fed, merge monthly | `data_pipeline.py` | pandas, requests |
+| ADF stationarity, Granger causality, lagged correlation, VAR(p) forecast | `statistical_analysis.py`, `forecast_model.py` | statsmodels |
+| Dashboard with four tabs (history, lags, Granger, forecast) | `app.py` | Streamlit, Plotly |
+| BI extract | `merged_data_for_bi.csv` | Power BI or Tableau via raw CSV URL |
+| Monthly refresh on the 16th, after the CPI release | `.github/workflows/update_data.yml` | GitHub Actions |
+| Tests | `tests/test_pipeline.py` | pytest |
 
-## Getting Started
+Data sources: CPI all items, core, food, energy, vehicles and shelter from FRED (St. Louis Fed); GSCPI from the Federal Reserve Bank of New York. Both monthly.
 
-Clone the repository and install dependencies:
+## Run it locally
+
+Requires Python 3.10+.
 
 ```bash
 git clone https://github.com/atharvasathaye/Supply-chain.git
 cd Supply-chain
 pip install -r requirements.txt
-```
 
-Refresh the data (optional, as the repository contains updated data):
-
-```bash
-python data_pipeline.py
+python data_pipeline.py          # optional: the repo already has current data
 python statistical_analysis.py
+streamlit run app.py             # http://localhost:8501
+
+pip install pytest && pytest
 ```
 
-Run the dashboard:
-
-```bash
-streamlit run app.py
-```
-
-Run using Docker:
+With Docker:
 
 ```bash
 docker build -t supply-chain .
 docker run -p 8501:8501 supply-chain
 ```
-
-## Key Findings
-
-From the data through November 2026 (323 months):
-
-- In Granger tests, past GSCPI values help predict CPI inflation at every lag from 1 to 12 months (p < 0.05 at all twelve; p < 0.0001 at lag 1). This shows predictive value, not proof of cause.
-- Lagged correlation peaks at r = 0.62 with a 10-month lag.
-- The VAR model forecasts year-over-year CPI inflation between about 2.8% and 4.0% from December 2026 to November 2027.
-
-Run `python statistical_analysis.py` to reproduce these numbers.
-
-## Automated Updates
-
-The workflow in `.github/workflows/update_data.yml` runs on the 16th of every month, after the CPI release. It retrieves the latest CPI and GSCPI data, regenerates the merged dataset and forecasts, and commits the updated CSV files back to the repository. Power BI or Tableau can read the raw CSV URLs directly.
-
-## Requirements
-
-- Python 3.10+
-- Dependencies listed in `requirements.txt`
 
 ## Author
 
