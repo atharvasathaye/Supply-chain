@@ -19,6 +19,7 @@ Monthly data through November 2026 (323 months):
 
 - **Lead time:** the correlation between GSCPI and year-over-year CPI peaks at r = 0.62 with a 10-month lag.
 - **Predictive value:** in Granger tests, past GSCPI values help predict CPI at every lag from 1 to 12 months (p < 0.05 at all twelve; p < 0.0001 at lag 1). That shows predictive value, not cause.
+- **Robustness:** both series pass the ADF stationarity test in levels (p = 0.033 for CPI, p = 0.004 for GSCPI), so the Granger tests run on levels. On month-over-month changes, GSCPI helps predict CPI only at lags 10 to 12 (p between 0.02 and 0.03), the same window as the peak correlation.
 - **Forecast:** the VAR model puts year-over-year CPI between about 2.8% and 4.0% from December 2026 to November 2027.
 
 `python statistical_analysis.py` reproduces these numbers.
